@@ -21,7 +21,7 @@ jobs:
       - name: Lint with ruff
         run: ruff check app gate tests
       - name: Run pytest
-        run: pytest -v
+        run: python -m pytest -v
       - name: Run self-audit gate
         env:
           APP_ENV: ci
