@@ -37,10 +37,15 @@ jobs:
       - name: Build container image
         run: docker build -t devops-ci-gate:ci .
       - name: Run container & probe health
+        env:
+          APP_ENV: ci
+          LOG_LEVEL: info
+          REQUIRED_ENV: APP_ENV,LOG_LEVEL
         run: |
+          pip install -q httpx
           docker run -d --name gate-smoke -p 8080:8080 \
             -e APP_ENV=ci -e LOG_LEVEL=info -e REQUIRED_ENV=APP_ENV,LOG_LEVEL \
             devops-ci-gate:ci
-          sleep 3
-          python -m gate.cli --root . --probe http://127.0.0.1:8080
+          sleep 4
+          python -m gate.cli --root . --probe http://127.0.0.1:8080 --markdown
           docker rm -f gate-smoke
