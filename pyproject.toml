@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "devops-ci-gate"
+version = "0.1.0"
+description = "Lightweight CI/CD deployment readiness gate, repo config auditor, and container health probe."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn>=0.32.0",
+  "httpx>=0.27.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+  "ruff>=0.7.0",
+]
+
+[project.scripts]
+ci-gate = "gate.cli:main"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
