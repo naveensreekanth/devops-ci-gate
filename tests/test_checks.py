@@ -50,3 +50,14 @@ def test_cli_on_repo(monkeypatch, capsys):
     code = main(["--root", ".", "--json"])
     assert code == 0
     assert '"passed": true' in capsys.readouterr().out
+
+
+def test_cli_markdown(monkeypatch, capsys):
+    monkeypatch.setenv("APP_ENV", "test")
+    monkeypatch.setenv("LOG_LEVEL", "info")
+    monkeypatch.setenv("REQUIRED_ENV", "APP_ENV,LOG_LEVEL")
+    code = main(["--root", ".", "--markdown"])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "| Check | Status | Detail |" in out
+    assert "`dockerfile.from`" in out

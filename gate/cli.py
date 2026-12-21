@@ -26,6 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--root", type=Path, default=Path("."))
     p.add_argument("--probe", help="Base URL of running service (e.g. http://127.0.0.1:8080)")
     p.add_argument("--json", action="store_true", help="Output JSON report")
+    p.add_argument("--markdown", action="store_true", help="Output Markdown summary table")
     args = p.parse_args(argv)
 
     results = run_audit(args.root, args.probe)
@@ -41,6 +42,12 @@ def main(argv: list[str] | None = None) -> int:
                 indent=2,
             )
         )
+    elif args.markdown:
+        print("| Check | Status | Detail |")
+        print("|---|---|---|")
+        for r in results:
+            status = "PASS" if r.passed else "FAIL"
+            print(f"| `{r.name}` | {status} | {r.detail} |")
     else:
         for r in results:
             tag = "PASS" if r.passed else "FAIL"
