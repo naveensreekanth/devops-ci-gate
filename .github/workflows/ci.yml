@@ -1,0 +1,46 @@
+name: CI Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install ruff
+      - name: Lint with ruff
+        run: ruff check app gate tests
+      - name: Run pytest
+        run: pytest -v
+      - name: Run self-audit gate
+        env:
+          APP_ENV: ci
+          LOG_LEVEL: info
+          REQUIRED_ENV: APP_ENV,LOG_LEVEL
+        run: python -m gate.cli --root .
+
+  docker-smoke:
+    runs-on: ubuntu-latest
+    needs: test-and-lint
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build container image
+        run: docker build -t devops-ci-gate:ci .
+      - name: Run container & probe health
+        run: |
+          docker run -d --name gate-smoke -p 8080:8080 \
+            -e APP_ENV=ci -e LOG_LEVEL=info -e REQUIRED_ENV=APP_ENV,LOG_LEVEL \
+            devops-ci-gate:ci
+          sleep 3
+          python -m gate.cli --root . --probe http://127.0.0.1:8080
+          docker rm -f gate-smoke
